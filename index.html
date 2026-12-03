@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>打铁花光轨分析系统</title>
+    <!-- OpenCV.js 为可选增强：将 opencv.js 放到 public/ 即启用浏览器端 Otsu/形态学；
+         缺失时自动回退到纯 TypeScript 后端，功能不受影响。 -->
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>打铁花光轨分析系统</h1>
+      <nav class="tabs" id="tabs">
+        <button class="tab active" data-page="import">① 照片导入</button>
+        <button class="tab" data-page="extract">② 光轨分离</button>
+        <button class="tab" data-page="fit">③ 抛物线拟合</button>
+        <button class="tab" data-page="analysis">④ 花伞分析</button>
+      </nav>
+    </header>
+
+    <main>
+      <!-- 页面 1：导入 -->
+      <section class="page active" id="page-import">
+        <div class="card">
+          <h2>照片导入 / 合成演示</h2>
+          <p class="hint">上传长曝光照片，或选择合成场景（带真值，可直接验证管线）。</p>
+          <div class="row">
+            <label class="file-btn">
+              选择图片
+              <input type="file" id="fileInput" accept="image/*" hidden />
+            </label>
+            <button id="btnSynthetic" class="primary">生成合成演示场景</button>
+            <select id="sceneSelect"></select>
+          </div>
+          <div class="row">
+            <label>花棚标定：柱距(m) <input type="number" id="colGap" value="8" step="0.5" style="width:70px" /></label>
+            <label>柱高(m) <input type="number" id="colHeight" value="5" step="0.5" style="width:70px" /></label>
+            <button id="btnCalibHint">使用花棚标定点</button>
+          </div>
+          <canvas id="importCanvas" class="stage"></canvas>
+          <div id="importInfo" class="info"></div>
+        </div>
+      </section>
+
+      <!-- 页面 2：分离 -->
+      <section class="page" id="page-extract">
+        <div class="card">
+          <h2>光轨分离（交叉处走势链接）</h2>
+          <div class="row">
+            <label><input type="checkbox" id="showSkeleton" checked /> 显示骨架</label>
+            <label><input type="checkbox" id="showTracks" checked /> 显示链接光轨</label>
+            <label><input type="checkbox" id="showBlobs" /> 显示交叉团</label>
+            <button id="btnRunExtract" class="primary">运行分离</button>
+          </div>
+          <canvas id="extractCanvas" class="stage"></canvas>
+          <div id="extractInfo" class="info"></div>
+        </div>
+      </section>
+
+      <!-- 页面 3：拟合 -->
+      <section class="page" id="page-fit">
+        <div class="card">
+          <h2>抛物线拟合与出射参数反推</h2>
+          <div class="row">
+            <label><input type="checkbox" id="showFit" checked /> 叠加拟合抛物线</label>
+            <label><input type="checkbox" id="showStrike" checked /> 显示击打点</label>
+            <button id="btnRunFit" class="primary">运行拟合/反推</button>
+          </div>
+          <canvas id="fitCanvas" class="stage"></canvas>
+          <div id="fitInfo" class="info"></div>
+        </div>
+      </section>
+
+      <!-- 页面 4：花伞分析 -->
+      <section class="page" id="page-analysis">
+        <div class="card">
+          <h2>花伞形态分析与多棒稳定性</h2>
+          <div class="row">
+            <button id="btnRunAnalysis" class="primary">汇总分析</button>
+            <button id="btnAddPerformer">加入该棒到稳定性对比</button>
+            <button id="btnClearPerformer">清空对比</button>
+          </div>
+          <div id="umbrellaStats" class="stats"></div>
+          <canvas id="analysisCanvas" class="stage"></canvas>
+          <div id="stabilityInfo" class="info"></div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/ui/main.ts"></script>
+  </body>
+</html>
